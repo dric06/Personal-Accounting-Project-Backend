@@ -1,16 +1,33 @@
-import sql from "../config/db";
+import sql from "../config/db.js";
 import bcrypt from "bcrypt";
 
 export async function verifyUserCredentials(email, password){
     const [user] = await sql `
     SELECT *
     FROM users u
-    Where u.email = ${email}
+    Where u.user_email = ${email}
     `
     if(!user){return null}
 
-    const validPassword = bcrypt.compare(password, user.password)
+    const validPassword = await bcrypt.compare(password, user.user_password)
     if(!validPassword){return null}
     
     return user
+}
+
+export async function registerUserToDb(firstName, lastName, email, password) {
+    const [user] = await sql `
+    SELECT *
+    FROM users u
+    WHERE u.user_email = ${email}
+    `
+    if(user){return null}
+
+    const registeredUser = await sql `
+    INSERT INTO users (user_firstname, user_lastname, user_email, user_password)
+    VALUES (${firstName},${lastName},${email},${password})
+    RETURNING user_id, user_firstname, user_lastname, user_email
+    `
+
+    return registeredUser
 }

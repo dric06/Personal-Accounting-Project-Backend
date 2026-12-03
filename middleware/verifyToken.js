@@ -1,5 +1,5 @@
 import jwt, { decode } from "jsonwebtoken"
-import sql from "../config/db"
+import sql from "../config/db.js"
 
 export async function verifyToken(req, res, next){
     const authHeader = req.headers.authorization

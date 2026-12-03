@@ -1,7 +1,9 @@
-import { verifyUserCredentials } from "../services/auth.service";
+import { registerSchema } from "../schemas/auth.schema.js";
+import { registerUserToDb, verifyUserCredentials } from "../services/auth.service.js";
 import jwt from "jsonwebtoken"
+import bcrypt from "bcrypt"
 
-export async function loginUser(req, res, next){
+export async function loginUser(req, res){
     const {email, password} = req.body;
 
     if(!email || !password){
@@ -20,4 +22,30 @@ export async function loginUser(req, res, next){
         {expiresIn: "2h", algorithm: "HS256"}
     )
     return res.json({token: token})
+}
+
+const SALT_ROUNDS = 10
+
+export async function registerUser(req, res, next) {
+    const {firstName, lastName, email, password} = req.body;
+
+    try{
+        if (!firstName || !lastName || !email || !password){
+            return res.status(400).json({error:"Missing required fields"})
+        }
+
+        const validation = registerSchema.safeParse({firstName, lastName, email, password});
+        if(!validation.success){
+            return res.status(400).json({error: "Error in some fields"})
+        }
+
+        const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+        const registeredUser = await registerUserToDb(firstName, lastName, email, passwordHash);
+
+        if(!registeredUser){return res.status(409).json({error:"Email address has been registered"})}
+
+        return res.status(201).json(registeredUser)
+    } catch (error) {
+        return next(error)
+    }
 }
