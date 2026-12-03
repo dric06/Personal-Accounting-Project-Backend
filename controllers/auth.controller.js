@@ -4,16 +4,22 @@ import jwt from "jsonwebtoken"
 import bcrypt from "bcrypt"
 
 export async function loginUser(req, res){
-    const {email, password} = req.body;
+    const {email, password} = req.body ?? {};
 
-    if(!email || !password){
-        return res.status(401).json({error: "Invalid email or password"})
+    if(typeof email !== "string" || typeof password !== "string" || !email || !password){
+        return res.status(401).json({
+            success: false,
+            error: { code: "INVALID_CREDENTIALS", message: "Invalid email or password", details: [] }
+        });
     }
 
-    const user = verifyUserCredentials(email, password);
+    const user = await verifyUserCredentials(email, password);
     
     if(!user){
-        return res.status(401).json({error: "Invalid email or password"})
+        return res.status(401).json({
+            success: false,
+            error: { code: "INVALID_CREDENTIALS", message: "Invalid email or password", details: [] }
+        });
     }
 
     const token = jwt.sign(
@@ -21,30 +27,47 @@ export async function loginUser(req, res){
         process.env.JWT_SECRET_KEY,
         {expiresIn: "2h", algorithm: "HS256"}
     )
-    return res.json({token: token})
+    return res.status(200).json({ success: true, data: { token } });
 }
 
 const SALT_ROUNDS = 10
 
 export async function registerUser(req, res, next) {
-    const {firstName, lastName, email, password} = req.body;
+    const {firstName, lastName, email, password} = req.body ?? {};
 
     try{
         if (!firstName || !lastName || !email || !password){
-            return res.status(400).json({error:"Missing required fields"})
+            return res.status(400).json({
+                success: false,
+                error: { code: "MISSING_REQUIRED_FIELDS", message: "Missing required fields", details: [] }
+            });
         }
 
         const validation = registerSchema.safeParse({firstName, lastName, email, password});
         if(!validation.success){
-            return res.status(400).json({error: "Error in some fields"})
+            
+            const details = validation.error.issues.map(issue => ({
+                field: issue.path.join("."),
+                message: issue.message
+            }));
+
+            return res.status(400).json({
+                success: false,
+                error: { code: "VALIDATION_ERROR", message: "Check the highlighted fields.", details }
+            });
         }
 
         const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
         const registeredUser = await registerUserToDb(firstName, lastName, email, passwordHash);
 
-        if(!registeredUser){return res.status(409).json({error:"Email address has been registered"})}
+        if(!registeredUser){
+            return res.status(409).json({
+                success: false,
+                error: { code: "EMAIL_ALREADY_REGISTERED", message: "Email address has been registered", details: [] }
+            });
+        }
 
-        return res.status(201).json(registeredUser)
+        return res.status(201).json({ success: true, data: registeredUser });
     } catch (error) {
         return next(error)
     }

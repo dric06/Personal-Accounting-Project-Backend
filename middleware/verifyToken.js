@@ -4,7 +4,10 @@ import sql from "../config/db.js"
 export async function verifyToken(req, res, next){
     const authHeader = req.headers.authorization
     if(!authHeader || authHeader.startsWith("Bearer ")){
-        return res.status(401).json({error: "Missing Authorization Header"})
+        return res.status(401).json({
+            success: false,
+            error: { code: "MISSING_AUTHORIZATION", message: "Missing Authorization Header", details: [] }
+        });
     }
     
     const token = authHeader.split(" ")[1];
@@ -20,11 +23,10 @@ export async function verifyToken(req, res, next){
         `
         //Return error if the user is invalid
         if (!user || user.tokenVersion !== decoded.tokenVersion) {
-			return res
-				.status(401)
-				.json({
-					error: "Session has been invalidated, please log in again"
-				});
+            return res.status(401).json({
+                success: false,
+                error: { code: "SESSION_INVALIDATED", message: "Session has been invalidated, please log in again", details: [] }
+            });
 		}
 
         req.user = decoded;
@@ -32,10 +34,14 @@ export async function verifyToken(req, res, next){
     } catch (error) {
         console.error(error)
         if (error.name === "TokenExpiredError") {
-			return res
-				.status(401)
-				.json({ error: "Token has expired, please log in again" });
+            return res.status(401).json({
+                success: false,
+                error: { code: "TOKEN_EXPIRED", message: "Token has expired, please log in again", details: [] }
+            });
 		}
-		return res.status(401).json({ error: "Invalid token" });
+        return res.status(401).json({
+            success: false,
+            error: { code: "INVALID_TOKEN", message: "Invalid token", details: [] }
+        });
     }
 }
