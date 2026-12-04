@@ -31,3 +31,20 @@ export async function registerUserToDb(firstName, lastName, email, password) {
 
     return registeredUser
 }
+
+export async function increaseTokenVersion(userId){
+    const [user] = await sql `
+    SELECT *
+    FROM users u
+    WHERE u.user_id = ${userId}
+    FOR UPDATE
+    `
+    if(!user){return null}
+    const [updatedUser] = await sql `
+    UPDATE users
+    SET token_version = token_version + 1
+    WHERE users.user_id = ${userId}
+    RETURNING *
+    `
+    return updatedUser;
+}
