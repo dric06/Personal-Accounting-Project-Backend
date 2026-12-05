@@ -1,6 +1,7 @@
 import { STATUS_CODES } from "node:http";
 import express from "express";
 import authRouter from "./routes/auth.router.js";
+import transactionRouter from "./routes/transaction.routes.js";
 
 const PORT_NUMBER = 8080;
 
@@ -9,6 +10,7 @@ const app = express();
 app.use(express.json());
 
 app.use("/user", authRouter)
+app.use("/transaction", transactionRouter)
 
 app.use((req, res) => {
     return res.status(404).json({

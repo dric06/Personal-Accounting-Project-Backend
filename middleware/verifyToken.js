@@ -14,7 +14,7 @@ export async function verifyToken(req, res, next){
     const token = authHeader.split(" ")[1];
     try {
         //Decode the JWT Token
-        const decoded = jwt.decode(token, process.env.JWT_SECRET_TOKEN, {algorithms:['HS256']});
+        const decoded = jwt.verify(token, process.env.JWT_SECRET_TOKEN, {algorithms:['HS256']});
         
         //Search for the user
         const [user] = await sql `
