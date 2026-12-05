@@ -1,5 +1,5 @@
 import { registerSchema } from "../schemas/auth.schema.js";
-import { increaseTokenVersion, registerUserToDb, verifyUserCredentials } from "../services/auth.service.js";
+import { getUserDetails, increaseTokenVersion, registerUserToDb, verifyUserCredentials } from "../services/auth.service.js";
 import jwt from "jsonwebtoken"
 import bcrypt from "bcrypt"
 import { success } from "zod";
@@ -85,4 +85,16 @@ export async function logoutUser(req, res){
         })
     }
     return res.status(200).json({success: true, message: "User logged out successfully"})
+}
+
+export async function getDetails(req, res) {
+    const {userId} = req.user;
+    const userDetails = await getUserDetails(userId);
+    if(!userDetails){
+        return res.status(404).json({
+            success: false, 
+            error: {code: "USER_NOT_FOUND", message: "User has not been registered yet", details: []}
+        })
+    }
+    return res.status(200).json({success: true, data: userDetails})
 }

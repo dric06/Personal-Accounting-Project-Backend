@@ -48,3 +48,17 @@ export async function increaseTokenVersion(userId){
     `
     return updatedUser;
 }
+
+export async function getUserDetails(userId) {
+    const [user] = await sql `
+    SELECT 
+        user_id as userId, 
+        user_firstname as firstName,
+        user_lastname as lastName,
+        user_email as email
+    FROM users u
+    WHERE u.user_id = ${userId}
+    `
+    if(!user) return null
+    return user;
+}
