@@ -8,7 +8,7 @@ const passwordSchema = z.string()
     .regex(/[^A-Za-z0-9\s]/, 'Password must contain a special character');         
 
 export const registerSchema = z.object({
-    firstName: z.string(),
+    firstName: z.string().trim().min(1, 'First name cannot be empty'),
     lastName: z.string(),
     email: z.email(),
     password: passwordSchema
