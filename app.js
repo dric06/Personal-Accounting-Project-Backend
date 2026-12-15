@@ -1,6 +1,7 @@
 import express from "express";
 import { errorHandler } from "./middleware/errorHandler.js";
 import authRouter from "./routes/auth.router.js";
+import transactionRouter from "./routes/transaction.routes.js";
 
 export function createApp(){
     const app = express();
@@ -8,6 +9,7 @@ export function createApp(){
     app.use(express.json());
     
     app.use("/user", authRouter)
+    app.use("/transaction", transactionRouter)
     
     app.use((req, res) => {
         return res.status(404).json({
