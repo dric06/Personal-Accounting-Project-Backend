@@ -59,7 +59,7 @@ export async function registerUser(req, res, next) {
         }
 
         const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-        const registeredUser = await registerUserToDb(firstName, lastName, email, passwordHash);
+        const registeredUser = await registerUserToDb(firstName.trim(), lastName, email, passwordHash);
 
         if(!registeredUser){
             return res.status(409).json({

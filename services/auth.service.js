@@ -23,13 +23,14 @@ export async function registerUserToDb(firstName, lastName, email, password) {
     `
     if(user){return null}
 
-    const registeredUser = await sql `
+    const [registeredUser] = await sql `
     INSERT INTO users (user_firstname, user_lastname, user_email, user_password)
     VALUES (${firstName},${lastName},${email},${password})
+    ON CONFLICT (user_email) DO NOTHING
     RETURNING user_id, user_firstname, user_lastname, user_email
     `
 
-    return registeredUser
+    return registeredUser ?? null;
 }
 
 export async function increaseTokenVersion(userId){
